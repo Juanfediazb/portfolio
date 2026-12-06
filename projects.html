@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Projects — Juan Felipe Diaz Bustamante</title>
+    <meta
+      name="description"
+      content="Things I built: a task manager, a data dashboard, a shell written in C, and this portfolio. Each one says what it does and how it works."
+    />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Projects — Juan Felipe Diaz Bustamante" />
+    <meta
+      property="og:description"
+      content="A task manager, a data dashboard, a shell written in C, and this portfolio."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0a0a'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='14' font-weight='bold' text-anchor='middle' fill='%23ff6b5a'%3E:-)%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#projects">skip to the projects</a>
+
+    <div class="sheet">
+      <div class="page">
+        <header class="topbar">
+          <a class="brand" href="/"
+            >Juan Felipe Diaz Bustamante<span class="role"> — projects</span></a
+          >
+          <nav id="topbar-nav" aria-label="site">
+            <a href="/home">Portfolio</a>
+            <a href="/experience">Experience</a>
+            <a href="/education">Education</a>
+            <a href="/projects" aria-current="page">Projects</a>
+          </nav>
+          <a class="btn btn--primary" href="/home">See the portfolio</a>
+          <button
+            class="topbar__menu"
+            type="button"
+            aria-expanded="false"
+            aria-controls="topbar-nav"
+            aria-label="Menu"
+          >
+            <span class="topbar__bars" aria-hidden="true"></span>
+          </button>
+        </header>
+
+        <main>
+          <h1 class="page-title">Projects</h1>
+
+          <section class="block" id="projects" aria-labelledby="projects-title">
+            <div class="rule" aria-hidden="true"></div>
+            <h2 class="heading" id="projects-title">Things I built</h2>
+
+            <p>
+              Each one started as a question I wanted to answer. The first two came from my
+              coursework, the third from learning how a terminal works, and the last one is the page
+              you are reading.
+            </p>
+
+            <article class="project">
+              <h3>EpyTodo</h3>
+              <p>
+                A task manager, where you make an account and keep your own list of things to do.
+              </p>
+              <p class="detail">
+                Accounts and sessions are handled properly, and the tasks live in a MySQL database.
+                Built with Node.js, Express and MySQL.
+              </p>
+            </article>
+
+            <article class="project">
+              <h3>Tardis</h3>
+              <p>A dashboard built from a dataset, with a predictive model behind it.</p>
+              <p class="detail">
+                Cleaning and exploring the data first, then a model that guesses the outcome, then a
+                small dashboard to read it by. Written in Python, in notebooks.
+              </p>
+            </article>
+
+            <article class="project">
+              <h3>minishell</h3>
+              <p>A shell written in C: a prompt that runs your commands.</p>
+              <p class="detail">
+                Builtins, pipes and redirections, the parts of a terminal you reach for every day,
+                rebuilt from scratch.
+              </p>
+            </article>
+
+            <article class="project">
+              <h3>This portfolio</h3>
+              <p>The page you are reading right now.</p>
+              <p class="detail">
+                Hand coded with HTML and CSS &mdash; fast, simple, and it works on any screen. You
+                are here :-)
+              </p>
+            </article>
+
+            <p class="more"><a href="/education">the coursework behind them</a></p>
+          </section>
+
+          <section class="block" id="contact" aria-labelledby="contact-title">
+            <div class="rule" aria-hidden="true"></div>
+            <h2 class="heading" id="contact-title">Want the longer story?</h2>
+            <p>Email me and I will walk you through any of these.</p>
+            <ul class="leaders">
+              <li class="leader">
+                <span class="k">email</span><span class="fill" aria-hidden="true"></span
+                ><span class="v"
+                  ><a
+                    href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=jfdiazbus%40gmail.com"
+                    target="_blank"
+                    rel="noopener"
+                    >jfdiazbus@gmail.com</a
+                  ></span
+                >
+              </li>
+              <li class="leader">
+                <span class="k">github</span><span class="fill" aria-hidden="true"></span
+                ><span class="v"
+                  ><a href="https://github.com/jfdiazbus">github.com/jfdiazbus</a></span
+                >
+              </li>
+            </ul>
+            <p class="more"><a href="/home">back to the portfolio</a></p>
+          </section>
+        </main>
+
+        <footer class="block">
+          <div class="rule rule--thin" aria-hidden="true"></div>
+          <p class="eof">Thanks for reading! :-)</p>
+          <p class="links">
+            <a href="/home">Portfolio</a>
+            <a
+              href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=jfdiazbus%40gmail.com"
+              target="_blank"
+              rel="noopener"
+              >Email</a
+            >
+          </p>
+        </footer>
+      </div>
+    </div>
+
+    <script type="module" src="/bar.js"></script>
+  </body>
+</html>
