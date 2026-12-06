@@ -8,7 +8,7 @@
   "engines": {
     "node": ">=20"
   },
-  "packageManager": "pnpm@12.8.1",
+  "packageManager": "pnpm@12.26.0",
   "scripts": {
     "start": "node index.js",
     "dev": "node --watch index.js",
@@ -25,5 +25,8 @@
     "prettier": "^3.9.10",
     "vitest": "^5.0.4",
     "wrangler": "^4.151.0"
+  },
+  "dependencies": {
+    "workerd": "^1.20261203.1"
   }
 }
