@@ -2,7 +2,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
 import http from "node:http";
 import path from "node:path";
-import { createAppServer, errorPageHtml, escapeHtml, WORKSPACE } from "../index.js";
+import {
+  createAppServer,
+  errorPageHtml,
+  escapeHtml,
+  WORKSPACE,
+} from "../index.js";
 
 const hasProjects = ["promptops-ai", "omniprompt-marketing"].every((name) =>
   existsSync(path.join(WORKSPACE, name)),
@@ -34,7 +39,11 @@ function rawRequest(rawPath) {
         response.setEncoding("utf8");
         response.on("data", (chunk) => (body += chunk));
         response.on("end", () =>
-          resolve({ status: response.statusCode, headers: response.headers, body }),
+          resolve({
+            status: response.statusCode,
+            headers: response.headers,
+            body,
+          }),
         );
       },
     );
@@ -56,8 +65,8 @@ describe("the development server", () => {
     expect(html).toContain("Juan Felipe");
   });
 
-  it("serves the portfolio page at /home", async () => {
-    const response = await fetch(`${base}/home`);
+  it("serves the portfolio page at /portfolio", async () => {
+    const response = await fetch(`${base}/portfolio`);
 
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toContain("text/html");
@@ -79,6 +88,13 @@ describe("the development server", () => {
       expect(response.headers.get("content-type")).toContain("text/html");
       expect(await response.text(), route).toContain(title);
     }
+  });
+
+  it("moves the old home address to /portfolio", async () => {
+    const response = await fetch(`${base}/home`, { redirect: "manual" });
+
+    expect(response.status).toBe(301);
+    expect(response.headers.get("location")).toBe("/portfolio");
   });
 
   it("moves the old school address to /education", async () => {
@@ -103,20 +119,29 @@ describe("the development server", () => {
     expect(await response.text()).toContain("--accent");
   });
 
-  it.skipIf(!hasProjects)("serves the client sites under /projects/, with and without the extension", async () => {
-    for (const project of ["promptops-ai", "omniprompt-marketing"]) {
-      for (const pathname of [`/projects/${project}/`, `/projects/${project}/index.html`]) {
-        const response = await fetch(`${base}${pathname}`);
-        expect(response.status, pathname).toBe(200);
-        expect(response.headers.get("content-type")).toContain("text/html");
-      }
+  it.skipIf(!hasProjects)(
+    "serves the client sites under /projects/, with and without the extension",
+    async () => {
+      for (const project of ["promptops-ai", "omniprompt-marketing"]) {
+        for (const pathname of [
+          `/projects/${project}/`,
+          `/projects/${project}/index.html`,
+        ]) {
+          const response = await fetch(`${base}${pathname}`);
+          expect(response.status, pathname).toBe(200);
+          expect(response.headers.get("content-type")).toContain("text/html");
+        }
 
-      for (const pathname of [`/projects/${project}/pitch`, `/projects/${project}/pitch.html`]) {
-        const response = await fetch(`${base}${pathname}`);
-        expect(response.status, pathname).toBe(200);
+        for (const pathname of [
+          `/projects/${project}/pitch`,
+          `/projects/${project}/pitch.html`,
+        ]) {
+          const response = await fetch(`${base}${pathname}`);
+          expect(response.status, pathname).toBe(200);
+        }
       }
-    }
-  });
+    },
+  );
 
   it.skipIf(!hasDocs)("serves the business plans under /docs/", async () => {
     const response = await fetch(`${base}/docs/ai_business_plan.md`);
@@ -125,12 +150,17 @@ describe("the development server", () => {
     expect(response.headers.get("content-type")).toContain("text/markdown");
   });
 
-  it.skipIf(!hasProjects)("redirects a folder to the same address with a trailing slash", async () => {
-    const response = await fetch(`${base}/projects/promptops-ai`, { redirect: "manual" });
+  it.skipIf(!hasProjects)(
+    "redirects a folder to the same address with a trailing slash",
+    async () => {
+      const response = await fetch(`${base}/projects/promptops-ai`, {
+        redirect: "manual",
+      });
 
-    expect(response.status).toBe(301);
-    expect(response.headers.get("location")).toBe("/projects/promptops-ai/");
-  });
+      expect(response.status).toBe(301);
+      expect(response.headers.get("location")).toBe("/projects/promptops-ai/");
+    },
+  );
 
   it("ignores query strings", async () => {
     const response = await fetch(`${base}/?utm_source=email`);
@@ -163,7 +193,11 @@ describe("the development server", () => {
   });
 
   it("escapes the text it puts on an error page", () => {
-    const page = errorPageHtml({ heading: 'a "b" & c', message: "<b>bold</b>", detail: "/<x>" });
+    const page = errorPageHtml({
+      heading: 'a "b" & c',
+      message: "<b>bold</b>",
+      detail: "/<x>",
+    });
 
     expect(page).toContain("&lt;b&gt;bold&lt;/b&gt;");
     expect(page).toContain("a &quot;b&quot; &amp; c");

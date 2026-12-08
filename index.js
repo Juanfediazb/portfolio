@@ -14,20 +14,22 @@ import { fileURLToPath } from "node:url";
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const WORKSPACE = path.resolve(HERE, "..");
 export const DEFAULT_PORT = Number(process.env.PORT) || 3000;
-export const INDEX_FILES = ["index.html", "home.html"];
+export const INDEX_FILES = ["index.html", "portfolio.html"];
 
-// The built site serves the scroll world at / and the portfolio at /home; in
-// the source they are world.html and home.html, so the dev server maps both.
+// The built site serves the scroll world at / and the portfolio at /portfolio; in
+// the source they are world.html and portfolio.html, so the dev server maps both.
 export const REWRITES = {
   "/": "world.html",
-  "/home": "home.html",
+  "/portfolio": "portfolio.html",
   "/experience": "experience.html",
   "/education": "education.html",
   "/projects": "projects.html",
 };
 
-// The old coursework address still works, but moves to the new name.
+// Old addresses still work, but move to the new names.
 export const REDIRECTS = {
+  "/home": "/portfolio",
+  "/home/": "/portfolio",
   "/school": "/education",
   "/school/": "/education",
 };
@@ -110,12 +112,18 @@ ${detail ? `<p class="detail">I looked for ${escapeHtml(detail)}</p>\n` : ""}<p>
 // Longest prefix wins, so "/projects/..." is matched before "/".
 export function buildMounts({ root = HERE, workspace = WORKSPACE } = {}) {
   return [
-    { prefix: "/projects/promptops-ai", root: path.join(workspace, "promptops-ai") },
+    {
+      prefix: "/projects/promptops-ai",
+      root: path.join(workspace, "promptops-ai"),
+    },
     {
       prefix: "/projects/omniprompt-marketing",
       root: path.join(workspace, "omniprompt-marketing"),
     },
-    { prefix: "/docs/ai_business_plan.md", file: path.join(workspace, "ai_business_plan.md") },
+    {
+      prefix: "/docs/ai_business_plan.md",
+      file: path.join(workspace, "ai_business_plan.md"),
+    },
     {
       prefix: "/docs/ai_marketing_automation_business_plan.md",
       file: path.join(workspace, "ai_marketing_automation_business_plan.md"),
@@ -140,7 +148,8 @@ export function locate(urlPath, { mounts = buildMounts() } = {}) {
     }
 
     const rest = urlPath.slice(mount.prefix.length);
-    if (rest === "" && mount.prefix !== "/") return { redirect: `${mount.prefix}/` };
+    if (rest === "" && mount.prefix !== "/")
+      return { redirect: `${mount.prefix}/` };
 
     let rel;
     try {
@@ -151,14 +160,18 @@ export function locate(urlPath, { mounts = buildMounts() } = {}) {
 
     const target = path.resolve(mount.root, rel.replace(/^\/+/, ""));
     // Refuse anything that climbs out of the folder it is mounted from.
-    if (target !== mount.root && !target.startsWith(mount.root + path.sep)) return { error: 403 };
+    if (target !== mount.root && !target.startsWith(mount.root + path.sep))
+      return { error: 403 };
     return { file: target };
   }
   return null;
 }
 
 function sendPage(res, status, html, extraHeaders = {}) {
-  res.writeHead(status, { "content-type": "text/html; charset=utf-8", ...extraHeaders });
+  res.writeHead(status, {
+    "content-type": "text/html; charset=utf-8",
+    ...extraHeaders,
+  });
   res.end(html);
 }
 
@@ -169,7 +182,8 @@ function sendError(res, status, { heading, message, detail, headers = {} }) {
 async function serveFile(res, file, method) {
   const info = await stat(file);
   res.writeHead(200, {
-    "content-type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream",
+    "content-type":
+      MIME[path.extname(file).toLowerCase()] || "application/octet-stream",
     "content-length": info.size,
     "cache-control": "no-cache",
   });
@@ -245,7 +259,8 @@ export function createAppServer({
       if (found.error === 403) {
         sendError(res, 403, {
           heading: "That page is off limits.",
-          message: "This server only shares the portfolio and the projects linked from it.",
+          message:
+            "This server only shares the portfolio and the projects linked from it.",
           detail: urlPath,
         });
         return;
@@ -286,8 +301,10 @@ export function createAppServer({
           res.end();
           return;
         }
-        // The built site serves the world as index.html and the portfolio as home.html;
-        const index = await firstExisting(indexFiles.map((name) => path.join(target, name)));
+        // The built site serves the world as index.html and the portfolio as portfolio.html;
+        const index = await firstExisting(
+          indexFiles.map((name) => path.join(target, name)),
+        );
         if (!index) {
           sendError(res, 404, {
             heading: "Sorry, this page isn't here.",
@@ -314,14 +331,18 @@ export function createAppServer({
   });
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const isMain =
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (isMain) {
   const server = createAppServer();
 
   server.on("error", (error) => {
     if (error.code === "EADDRINUSE") {
-      console.error(`port ${DEFAULT_PORT} is already in use — try PORT=3001 pnpm start`);
+      console.error(
+        `port ${DEFAULT_PORT} is already in use — try PORT=3001 pnpm start`,
+      );
       process.exit(1);
     }
     throw error;

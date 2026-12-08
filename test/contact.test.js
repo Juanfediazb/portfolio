@@ -8,19 +8,32 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
 
-const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const PAGES = ["home.html", "experience.html", "education.html", "projects.html", "world.html"];
+const PROJECT_ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
+const PAGES = [
+  "portfolio.html",
+  "experience.html",
+  "education.html",
+  "projects.html",
+  "world.html",
+];
 
-const GMAIL_COMPOSE = "https://mail.google.com/mail/?view=cm&fs=1&to=jfdiazbus%40gmail.com";
+const GMAIL_COMPOSE =
+  "https://mail.google.com/mail/?view=cm&fs=1&to=jfdiazbus%40gmail.com";
 
 const page = (file) =>
-  new JSDOM(readFileSync(path.join(PROJECT_ROOT, file), "utf8")).window.document;
+  new JSDOM(readFileSync(path.join(PROJECT_ROOT, file), "utf8")).window
+    .document;
 
 describe("the contact links", () => {
   it("sends every email link to Gmail compose, addressed to the right inbox", () => {
     for (const file of PAGES) {
       const document = page(file);
-      const links = [...document.querySelectorAll('a[href*="jfdiazbus%40gmail.com"]')];
+      const links = [
+        ...document.querySelectorAll('a[href*="jfdiazbus%40gmail.com"]'),
+      ];
 
       expect(links.length, file).toBeGreaterThan(0);
 
@@ -34,7 +47,10 @@ describe("the contact links", () => {
 
   it("never leaves the visitor waiting for a mail app that is not installed", () => {
     for (const file of PAGES) {
-      expect(page(file).querySelectorAll('a[href^="mailto:"]'), file).toHaveLength(0);
+      expect(
+        page(file).querySelectorAll('a[href^="mailto:"]'),
+        file,
+      ).toHaveLength(0);
     }
   });
 });

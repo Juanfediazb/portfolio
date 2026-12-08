@@ -8,15 +8,18 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
 
-const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const PROJECT_ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
 const read = (file) => readFileSync(path.join(PROJECT_ROOT, file), "utf8");
-const html = read("home.html");
+const html = read("portfolio.html");
 const document = new JSDOM(html).window.document;
 
 /** Every page this site serves, so a link can be checked without a server. */
 const ROUTES = {
   "/": "world.html",
-  "/home": "home.html",
+  "/portfolio": "portfolio.html",
   "/experience": "experience.html",
   "/education": "education.html",
   "/projects": "projects.html",
@@ -27,11 +30,14 @@ const section = (id) => document.getElementById(id);
 
 describe("the portfolio page", () => {
   it("introduces itself for a reader and for a link preview", () => {
-    const meta = (name) => document.querySelector(`meta[name="${name}"]`)?.content;
+    const meta = (name) =>
+      document.querySelector(`meta[name="${name}"]`)?.content;
 
     expect(document.documentElement.getAttribute("lang")).toBe("en");
     expect(document.title).toBe("Portfolio - Juan Felipe Diaz");
-    expect(document.querySelector('meta[property="og:title"]')?.content).toBe(document.title);
+    expect(document.querySelector('meta[property="og:title"]')?.content).toBe(
+      document.title,
+    );
     expect(meta("description").length).toBeGreaterThan(40);
     expect(meta("color-scheme")).toBe("dark");
     expect(document.querySelector('meta[property="og:title"]')).toBeTruthy();
@@ -44,17 +50,21 @@ describe("the portfolio page", () => {
     expect(headings).toHaveLength(1);
     expect(text(headings[0])).toBe("Websites, presentations and small tools");
     // the name lives in the bar, which is on every page
-    expect(document.querySelector(".brand").textContent).toContain("Juan Felipe Diaz Bustamante");
+    expect(document.querySelector(".brand").textContent).toContain(
+      "Juan Felipe Diaz Bustamante",
+    );
   });
 
   it("keeps its landmarks and heading levels in order", () => {
-    const landmarks = [...document.querySelectorAll("header, main, footer")].map((el) =>
-      el.tagName.toLowerCase(),
-    );
+    const landmarks = [
+      ...document.querySelectorAll("header, main, footer"),
+    ].map((el) => el.tagName.toLowerCase());
 
     expect(landmarks).toEqual(["header", "main", "footer"]);
 
-    const levels = [...document.querySelectorAll("h1, h2, h3")].map((h) => Number(h.tagName[1]));
+    const levels = [...document.querySelectorAll("h1, h2, h3")].map((h) =>
+      Number(h.tagName[1]),
+    );
     expect(levels.filter((level) => level === 1)).toHaveLength(1);
 
     for (let i = 1; i < levels.length; i += 1) {
@@ -66,13 +76,20 @@ describe("the portfolio page", () => {
     const skip = document.querySelector("a.skip");
 
     expect(skip).toBeTruthy();
-    expect(document.getElementById(skip.getAttribute("href").slice(1))).toBeTruthy();
+    expect(
+      document.getElementById(skip.getAttribute("href").slice(1)),
+    ).toBeTruthy();
   });
 
   it("has the four sections the site is organised by", () => {
     const sections = [...document.querySelectorAll("main > section.block")];
 
-    expect(sections.map((s) => s.id)).toEqual(["experience", "education", "projects", "contact"]);
+    expect(sections.map((s) => s.id)).toEqual([
+      "experience",
+      "education",
+      "projects",
+      "contact",
+    ]);
 
     for (const id of ["experience", "education", "projects", "contact"]) {
       const heading = document.querySelector(`#${id} > .heading`);
@@ -87,7 +104,9 @@ describe("the portfolio page", () => {
     expect(rows.length).toBeGreaterThanOrEqual(2);
     expect(text(section("experience"))).toContain("MigaLabs");
     expect(text(section("experience"))).toMatch(/Alvatroz/);
-    expect(section("experience").querySelectorAll(".leader").length).toBeGreaterThanOrEqual(3);
+    expect(
+      section("experience").querySelectorAll(".leader").length,
+    ).toBeGreaterThanOrEqual(3);
   });
 
   it("says where I studied, and points at the long version", () => {
@@ -95,7 +114,9 @@ describe("the portfolio page", () => {
 
     expect(education).toContain("Epitech");
     expect(education).toMatch(/2025/);
-    expect(section("education").querySelector('a[href="/education"]')).toBeTruthy();
+    expect(
+      section("education").querySelector('a[href="/education"]'),
+    ).toBeTruthy();
   });
 
   it("shows four things I built, each with a title and a description", () => {
@@ -120,9 +141,13 @@ describe("the portfolio page", () => {
   it("leaves one way to get in touch, and one way to the education", () => {
     const contact = section("contact");
 
-    expect(contact.querySelector('a[href^="https://mail.google.com/mail/"]')).toBeTruthy();
+    expect(
+      contact.querySelector('a[href^="https://mail.google.com/mail/"]'),
+    ).toBeTruthy();
     expect(contact.querySelector('a[href="/education"]')).toBeTruthy();
-    expect(contact.querySelectorAll(".leader").length).toBeGreaterThanOrEqual(4);
+    expect(contact.querySelectorAll(".leader").length).toBeGreaterThanOrEqual(
+      4,
+    );
     expect(text(contact)).toContain("linkedin");
   });
 
@@ -130,7 +155,10 @@ describe("the portfolio page", () => {
     for (const link of document.querySelectorAll("a[href]")) {
       const href = link.getAttribute("href");
 
-      expect(text(link).length, "a link with no words cannot be read out").toBeGreaterThan(0);
+      expect(
+        text(link).length,
+        "a link with no words cannot be read out",
+      ).toBeGreaterThan(0);
       expect(href, text(link)).not.toBe("#");
 
       if (href.startsWith("#")) {
@@ -140,13 +168,25 @@ describe("the portfolio page", () => {
       if (!href.startsWith("/")) continue;
 
       const route = href.split("#")[0].split("?")[0];
-      expect(ROUTES[route], `${href} is not a route this site serves`).toBeTruthy();
-      expect(existsSync(path.join(PROJECT_ROOT, ROUTES[route])), href).toBe(true);
+      expect(
+        ROUTES[route],
+        `${href} is not a route this site serves`,
+      ).toBeTruthy();
+      expect(existsSync(path.join(PROJECT_ROOT, ROUTES[route])), href).toBe(
+        true,
+      );
     }
   });
 
   it("does not talk like a terminal", () => {
-    for (const jargon of ["drwxr-xr-x", "-rw-r--r--", "$ ls", "whoami", "~/projects", "$ cat"]) {
+    for (const jargon of [
+      "drwxr-xr-x",
+      "-rw-r--r--",
+      "$ ls",
+      "whoami",
+      "~/projects",
+      "$ cat",
+    ]) {
       expect(html, jargon).not.toContain(jargon);
     }
   });
@@ -157,7 +197,13 @@ describe("the portfolio page", () => {
   });
 
   it("stays a page, and does not grow back into a deck", () => {
-    for (const leftover of [".slide", ".slide-top", ".count", ".scroll-hint", ".hero"]) {
+    for (const leftover of [
+      ".slide",
+      ".slide-top",
+      ".count",
+      ".scroll-hint",
+      ".hero",
+    ]) {
       expect(document.querySelector(leftover), leftover).toBeNull();
     }
 
@@ -167,14 +213,23 @@ describe("the portfolio page", () => {
 
   it("keeps the copy on the house rules", () => {
     const copy = [...document.querySelectorAll("h1, h2, h3, p, li")]
-      .filter((node) => !node.closest("footer") && !node.classList.contains("leader"))
+      .filter(
+        (node) => !node.closest("footer") && !node.classList.contains("leader"),
+      )
       .map(text)
       .join(" ")
       .replace(/[\w.-]+@[\w.-]+/g, "")
       .toLowerCase();
 
     expect(copy).not.toMatch(/\w-\w/); // no hyphens inside sentences
-    for (const cliche of ["elevate", "seamless", "unleash", "next gen", "game changer", "delve"]) {
+    for (const cliche of [
+      "elevate",
+      "seamless",
+      "unleash",
+      "next gen",
+      "game changer",
+      "delve",
+    ]) {
       expect(copy, cliche).not.toContain(cliche);
     }
   });
@@ -182,7 +237,9 @@ describe("the portfolio page", () => {
   it("loads one small script, and no frameworks", () => {
     const scripts = [...document.querySelectorAll("script[src]")];
 
-    expect(scripts.map((script) => script.getAttribute("src"))).toEqual(["/bar.js"]);
+    expect(scripts.map((script) => script.getAttribute("src"))).toEqual([
+      "/bar.js",
+    ]);
     expect(scripts[0].getAttribute("type")).toBe("module");
   });
 });

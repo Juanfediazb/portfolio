@@ -12,18 +12,22 @@ import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
 import { hasScrolledPast } from "../bar.js";
 
-const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const PROJECT_ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
 const source = readFileSync(path.join(PROJECT_ROOT, "bar.js"), "utf8");
 
 const BAR = `
   <header class="topbar">
     <a class="brand" href="/">Juan Felipe</a>
     <nav id="topbar-nav" aria-label="site">
-      <a href="/home">Portfolio</a>
-      <a href="/services">Services</a>
-      <a href="/school">School</a>
+      <a href="/portfolio">Portfolio</a>
+      <a href="/experience">Experience</a>
+      <a href="/education">Education</a>
+      <a href="/projects">Projects</a>
     </nav>
-    <a class="btn btn--primary" href="/services">See services</a>
+    <a class="btn btn--primary" href="/projects">See projects</a>
     <button
       class="topbar__menu"
       type="button"
@@ -86,7 +90,9 @@ describe("bar.js", () => {
     const { bar, observers, restore } = await loadBar();
 
     try {
-      expect(observers, "the bar should be observing something").toHaveLength(1);
+      expect(observers, "the bar should be observing something").toHaveLength(
+        1,
+      );
 
       const isSolid = () => bar.classList.contains("topbar--solid");
       expect(isSolid()).toBe(false);
@@ -137,7 +143,9 @@ describe("bar.js", () => {
       button.click();
       expect(bar.classList.contains("topbar--open")).toBe(true);
 
-      bar.querySelector("nav a").dispatchEvent(new KeyboardEvent("click", { bubbles: true }));
+      bar
+        .querySelector("nav a")
+        .dispatchEvent(new KeyboardEvent("click", { bubbles: true }));
       expect(bar.classList.contains("topbar--open")).toBe(false);
       expect(document.body.style.overflow).toBe("");
     } finally {

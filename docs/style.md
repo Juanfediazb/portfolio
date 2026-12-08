@@ -119,8 +119,9 @@ view())` guard.** Two tests fail the build otherwise.
 
 ## The pages
 
-`/home` and `/school` are the same kind of page: one `h1`, then `.block`
-sections separated by hairlines, read by scrolling. `/home` is the portfolio,
+`/portfolio`, `/experience`, `/education` and `/projects` are the same kind of page:
+one `h1`, then `.block` sections separated by hairlines, read by scrolling.
+`/portfolio` is the portfolio,
 and its sections are the names the whole site is organised by — **experience,
 education, projects, contact** — which the world's scenes and the bar's nav
 both mirror.
@@ -143,7 +144,7 @@ does the travelling.
 
 ## Adding a page
 
-1. Copy a document page (`school.html` is the simplest).
+1. Copy a document page (`experience.html` is the simplest).
 2. The head: `color-scheme: dark`, `theme-color: #0a0a0a`, the dark favicon, the
    Geist font link, `style.css`.
 3. The bar: brand, the site nav, one `.btn`, the menu button. Mark the current
@@ -155,7 +156,7 @@ does the travelling.
 7. `scripts/build.mjs`: add the file to `PAGE_FILES` and to the `checkLinks`
    list, or its links are never checked.
 8. `README.md`: a row in "What's in here".
-9. A test. `test/school.test.js` is the model: it keeps one `h1`, checks the
+9. A test. `test/experience.test.js` is the model: it keeps one `h1`, checks the
    links, loads only `bar.js`, and obeys the copy rules.
 
 ## What was removed, and why
@@ -223,15 +224,15 @@ pnpm format:check  # prettier
 pnpm build         # dist/, and it fails on a broken link
 ```
 
-| Suite                         | What it protects                                                         |
-| ----------------------------- | ------------------------------------------------------------------------ |
-| `style`                       | tokens, contrast, flat backgrounds, upright type, the motion guards      |
-| `bar`                         | the solid state, the menu, and that nothing listens to scroll            |
-| `page`                        | the portfolio's four sections, the heading order, links and shell        |
-| `world`                       | the world's config, its copy, and the film's sizes                       |
-| `build`                       | what ships, that nothing leaks a local path, and that no link is broken  |
-| `deploy`                      | credentials stay out of git and out of the image                         |
-| `school`, `project`, `server` | the coursework page, the project's own promises, the local server        |
+| Suite                                                      | What it protects                                                        |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `style`                                                    | tokens, contrast, flat backgrounds, upright type, the motion guards     |
+| `bar`                                                      | the solid state, the menu, and that nothing listens to scroll           |
+| `page`                                                     | the portfolio's four sections, the heading order, links and shell       |
+| `world`                                                    | the world's config, its copy, and the film's sizes                      |
+| `build`                                                    | what ships, that nothing leaks a local path, and that no link is broken |
+| `deploy`                                                   | credentials stay out of git and out of the image                        |
+| `experience`, `education`, `projects`, `project`, `server` | the document pages, the project's own promises, the local server        |
 
 The prices, blog, account and Stripe suites live in the separate `personal_page`
 project, together with their pages.

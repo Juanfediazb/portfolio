@@ -9,7 +9,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
 
-const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const PROJECT_ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
 const html = readFileSync(path.join(PROJECT_ROOT, "education.html"), "utf8");
 const { document } = new JSDOM(html).window;
 
@@ -19,7 +22,9 @@ describe("education.html", () => {
   it("describes itself, and has one heading", () => {
     expect(document.documentElement.getAttribute("lang")).toBe("en");
     expect(document.title).toContain("Education");
-    expect(document.querySelector('meta[name="description"]')?.content.length).toBeGreaterThan(40);
+    expect(
+      document.querySelector('meta[name="description"]')?.content.length,
+    ).toBeGreaterThan(40);
     expect(document.querySelector('meta[property="og:title"]')).toBeTruthy();
     expect(document.querySelectorAll("h1")).toHaveLength(1);
   });
@@ -50,15 +55,20 @@ describe("education.html", () => {
 
   it("is honest about the repositories being private", () => {
     expect(html).toContain("repositories private");
-    expect(document.querySelector('a[href="https://github.com/jfdiazbus"]')).toBeTruthy();
+    expect(
+      document.querySelector('a[href="https://github.com/jfdiazbus"]'),
+    ).toBeTruthy();
   });
 
   it("has one way to act, one way back, and no dead links", () => {
     expect(
-      [...document.querySelectorAll('a[href^="https://mail.google.com/mail/"]')].length,
+      [...document.querySelectorAll('a[href^="https://mail.google.com/mail/"]')]
+        .length,
     ).toBeGreaterThan(0);
-    expect(document.querySelector('.topbar nav a[href="/home"]')).toBeTruthy();
-    expect(document.querySelector('.more a[href="/home"]')).toBeTruthy();
+    expect(
+      document.querySelector('.topbar nav a[href="/portfolio"]'),
+    ).toBeTruthy();
+    expect(document.querySelector('.more a[href="/portfolio"]')).toBeTruthy();
 
     for (const link of document.querySelectorAll("a")) {
       expect(link.getAttribute("href"), text(link)).not.toBe("#");
@@ -73,7 +83,14 @@ describe("education.html", () => {
       .toLowerCase();
 
     expect(copy).not.toMatch(/\w-\w/); // no hyphens inside sentences
-    for (const cliche of ["elevate", "seamless", "unleash", "next gen", "game changer", "delve"]) {
+    for (const cliche of [
+      "elevate",
+      "seamless",
+      "unleash",
+      "next gen",
+      "game changer",
+      "delve",
+    ]) {
       expect(copy, cliche).not.toContain(cliche);
     }
   });

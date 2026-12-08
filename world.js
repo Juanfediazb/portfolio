@@ -8,7 +8,7 @@
 // plain language, benefit first, one action.
 
 export const world = {
-  brand: { name: "Juan Felipe", href: "/home" },
+  brand: { name: "Juan Felipe", href: "/portfolio" },
   hint: "scroll to walk through the print shop",
   // short enough that one gesture carries you to the next scene
   diveScroll: 0.7,
@@ -81,7 +81,7 @@ export const world = {
           label: "Email me",
           href: "https://mail.google.com/mail/?view=cm&fs=1&to=jfdiazbus%40gmail.com",
         },
-        secondary: { label: "See the portfolio", href: "/home" },
+        secondary: { label: "See the portfolio", href: "/portfolio" },
       },
     },
   ],
@@ -157,7 +157,10 @@ if (typeof document !== "undefined" && typeof mountScrollWorld === "function") {
       if (section && !dot.getAttribute("aria-label")) {
         dot.setAttribute("aria-label", `Go to ${section.label.toLowerCase()}`);
       }
-      dot.setAttribute("aria-current", dot.classList.contains("is-active") ? "true" : "false");
+      dot.setAttribute(
+        "aria-current",
+        dot.classList.contains("is-active") ? "true" : "false",
+      );
     });
   };
 
@@ -167,7 +170,8 @@ if (typeof document !== "undefined" && typeof mountScrollWorld === "function") {
   // scrolling moves the active dot, so keep the announcement in step
   if (typeof MutationObserver === "function") {
     const observer = new MutationObserver(() => nameDots(dots()));
-    for (const dot of seen) observer.observe(dot, { attributes: true, attributeFilter: ["class"] });
+    for (const dot of seen)
+      observer.observe(dot, { attributes: true, attributeFilter: ["class"] });
   }
 
   let lockedUntil = 0;
@@ -184,11 +188,19 @@ if (typeof document !== "undefined" && typeof mountScrollWorld === "function") {
 
   const handle = (event, key, delta) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
-    if (event.target instanceof Element && event.target.closest("input, textarea, select, a"))
+    if (
+      event.target instanceof Element &&
+      event.target.closest("input, textarea, select, a")
+    )
       return;
 
     const list = dots();
-    const move = sceneStep({ key, delta, index: currentScene(list), count: list.length });
+    const move = sceneStep({
+      key,
+      delta,
+      index: currentScene(list),
+      count: list.length,
+    });
     if (move === null) return;
 
     event.preventDefault();
@@ -198,7 +210,9 @@ if (typeof document !== "undefined" && typeof mountScrollWorld === "function") {
 
   if (!calm()) {
     // wheel is only ever a desktop gesture; touch keeps its native scrolling
-    addEventListener("wheel", (event) => handle(event, null, event.deltaY), { passive: false });
+    addEventListener("wheel", (event) => handle(event, null, event.deltaY), {
+      passive: false,
+    });
   }
 
   addEventListener("keydown", (event) => handle(event, event.key, 0));

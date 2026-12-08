@@ -6,7 +6,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
 
-const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const PROJECT_ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
 const html = readFileSync(path.join(PROJECT_ROOT, "projects.html"), "utf8");
 const { document } = new JSDOM(html).window;
 
@@ -16,7 +19,9 @@ describe("projects.html", () => {
   it("describes itself, and has one heading", () => {
     expect(document.documentElement.getAttribute("lang")).toBe("en");
     expect(document.title).toContain("Projects");
-    expect(document.querySelector('meta[name="description"]')?.content.length).toBeGreaterThan(40);
+    expect(
+      document.querySelector('meta[name="description"]')?.content.length,
+    ).toBeGreaterThan(40);
     expect(document.querySelector('meta[property="og:title"]')).toBeTruthy();
     expect(document.querySelectorAll("h1")).toHaveLength(1);
     expect(text(document.querySelector("h1"))).toBe("Projects");
@@ -35,12 +40,19 @@ describe("projects.html", () => {
 
   it("links to the coursework and marks the current page", () => {
     expect(document.querySelector('.more a[href="/education"]')).toBeTruthy();
-    expect(document.querySelector('.topbar nav a[href="/projects"][aria-current="page"]')).toBeTruthy();
-    expect(document.querySelector('.more a[href="/home"]')).toBeTruthy();
+    expect(
+      document.querySelector(
+        '.topbar nav a[href="/projects"][aria-current="page"]',
+      ),
+    ).toBeTruthy();
+    expect(document.querySelector('.more a[href="/portfolio"]')).toBeTruthy();
   });
 
   it("has a way to get in touch and no dead links", () => {
-    expect(document.querySelectorAll('a[href^="https://mail.google.com/mail/"]').length).toBeGreaterThan(0);
+    expect(
+      document.querySelectorAll('a[href^="https://mail.google.com/mail/"]')
+        .length,
+    ).toBeGreaterThan(0);
 
     for (const link of document.querySelectorAll("a")) {
       expect(link.getAttribute("href"), text(link)).not.toBe("#");
@@ -54,14 +66,23 @@ describe("projects.html", () => {
       .toLowerCase();
 
     expect(copy).not.toMatch(/\w-\w/);
-    for (const cliche of ["elevate", "seamless", "unleash", "next gen", "game changer", "delve"]) {
+    for (const cliche of [
+      "elevate",
+      "seamless",
+      "unleash",
+      "next gen",
+      "game changer",
+      "delve",
+    ]) {
       expect(copy, cliche).not.toContain(cliche);
     }
   });
 
   it("loads only the bar script", () => {
-    expect([...document.querySelectorAll("script[src]")].map((script) => script.getAttribute("src"))).toEqual([
-      "/bar.js",
-    ]);
+    expect(
+      [...document.querySelectorAll("script[src]")].map((script) =>
+        script.getAttribute("src"),
+      ),
+    ).toEqual(["/bar.js"]);
   });
 });

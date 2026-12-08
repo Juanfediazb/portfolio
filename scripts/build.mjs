@@ -6,7 +6,15 @@
 // is copied in, so the result is a self-contained folder with no server code
 // and no dependencies. Services, the blog and accounts are a separate site.
 
-import { access, cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import {
+  access,
+  cp,
+  mkdir,
+  readFile,
+  readdir,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { errorPageHtml } from "../index.js";
@@ -20,7 +28,7 @@ export const DEFAULT_OUT = path.join(PROJECT_ROOT, "dist");
 /** [source in page_server, path in dist] — the world is the front page. */
 export const PAGE_FILES = [
   ["world.html", "index.html"],
-  ["home.html", "home.html"],
+  ["portfolio.html", "portfolio.html"],
   ["experience.html", "experience.html"],
   ["education.html", "education.html"],
   ["projects.html", "projects.html"],
@@ -36,7 +44,10 @@ export const WORLD_SKIP = ["sheet-edge.png"];
 export const PROJECT_DIRS = ["promptops-ai", "omniprompt-marketing"];
 
 /** files copied from the workspace into dist/docs/ */
-export const DOC_FILES = ["ai_business_plan.md", "ai_marketing_automation_business_plan.md"];
+export const DOC_FILES = [
+  "ai_business_plan.md",
+  "ai_marketing_automation_business_plan.md",
+];
 
 // Cloudflare and nginx both read these; the assets rule has to come first
 // because the broader /projects/* rule would otherwise swallow it.
@@ -66,7 +77,8 @@ export const HEADERS = `/projects/*/assets/*
   Cache-Control: public, max-age=3600
 `;
 
-const skipDotFiles = (src) => !src.split(path.sep).some((segment) => segment.startsWith("."));
+const skipDotFiles = (src) =>
+  !src.split(path.sep).some((segment) => segment.startsWith("."));
 
 const exists = (target) =>
   access(target).then(
@@ -75,7 +87,10 @@ const exists = (target) =>
   );
 
 /** The scroll world's film, posters and the engine that plays them. */
-export async function copyWorld({ outDir, source = path.join(PROJECT_ROOT, "world") } = {}) {
+export async function copyWorld({
+  outDir,
+  source = path.join(PROJECT_ROOT, "world"),
+} = {}) {
   const target = path.join(outDir, "world");
   await mkdir(target, { recursive: true });
 
@@ -90,7 +105,10 @@ export async function copyWorld({ outDir, source = path.join(PROJECT_ROOT, "worl
   return shipped.sort();
 }
 
-export async function build({ outDir = DEFAULT_OUT, workspace = DEFAULT_WORKSPACE } = {}) {
+export async function build({
+  outDir = DEFAULT_OUT,
+  workspace = DEFAULT_WORKSPACE,
+} = {}) {
   await rm(outDir, { recursive: true, force: true });
   await mkdir(outDir, { recursive: true });
 
@@ -129,7 +147,7 @@ export async function build({ outDir = DEFAULT_OUT, workspace = DEFAULT_WORKSPAC
   const brokenLinks = [
     ...new Set([
       ...(await checkLinks(outDir, "index.html")),
-      ...(await checkLinks(outDir, "home.html")),
+      ...(await checkLinks(outDir, "portfolio.html")),
       ...(await checkLinks(outDir, "experience.html")),
       ...(await checkLinks(outDir, "education.html")),
       ...(await checkLinks(outDir, "projects.html")),
@@ -142,14 +160,18 @@ export async function build({ outDir = DEFAULT_OUT, workspace = DEFAULT_WORKSPAC
 /** Every link on the page that points inside the site. */
 export function collectInternalLinks(html) {
   const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
-  return [...new Set(hrefs.filter((href) => href.startsWith("/") && !href.startsWith("//")))];
+  return [
+    ...new Set(
+      hrefs.filter((href) => href.startsWith("/") && !href.startsWith("//")),
+    ),
+  ];
 }
 
 /** The file a site-absolute link should resolve to inside dist. */
 export function resolveAsset(outDir, href) {
   const clean = href.split("#")[0].split("?")[0];
   const prettyPages = {
-    "/home": "home.html",
+    "/portfolio": "portfolio.html",
     "/experience": "experience.html",
     "/education": "education.html",
     "/projects": "projects.html",
@@ -177,7 +199,9 @@ export async function checkLinks(outDir, htmlFile = "index.html") {
   return broken;
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const isMain =
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (isMain) {
   const { outDir, brokenLinks } = await build();

@@ -16,11 +16,13 @@ import {
 } from "../scripts/deploy.mjs";
 
 const REPO_ROOT = path.resolve(PROJECT_ROOT, "..");
-const read = (file, root = PROJECT_ROOT) => readFile(path.join(root, file), "utf8");
+const read = (file, root = PROJECT_ROOT) =>
+  readFile(path.join(root, file), "utf8");
 
 describe("the secrets file", () => {
   it("reads plain KEY=value lines", () => {
-    const text = "CLOUDFLARE_ACCOUNT_ID=abc123\nCLOUDFLARE_API_TOKEN=cfut_ab-cd_ef\n";
+    const text =
+      "CLOUDFLARE_ACCOUNT_ID=abc123\nCLOUDFLARE_API_TOKEN=cfut_ab-cd_ef\n";
 
     expect(parseSecrets(text)).toEqual({
       CLOUDFLARE_ACCOUNT_ID: "abc123",
@@ -45,7 +47,9 @@ describe("the secrets file", () => {
   });
 
   it("treats a missing file as no credentials at all", async () => {
-    expect(await readSecrets(path.join(PROJECT_ROOT, "definitely-not-here"))).toEqual({});
+    expect(
+      await readSecrets(path.join(PROJECT_ROOT, "definitely-not-here")),
+    ).toEqual({});
   });
 
   it("points at the gitignored file beside the project", () => {
@@ -55,13 +59,16 @@ describe("the secrets file", () => {
   it("treats an unfilled template as no secrets, so a blank value is not a token", () => {
     // The local .secrets file is gitignored and is meant to be filled in, so
     // this guards the template shape rather than whatever is on this machine.
-    const template = "CLOUDFLARE_API_TOKEN=\nCLOUDFLARE_ACCOUNT_ID=\n# a comment\n\n";
+    const template =
+      "CLOUDFLARE_API_TOKEN=\nCLOUDFLARE_ACCOUNT_ID=\n# a comment\n\n";
 
     expect(parseSecrets(template)).toEqual({});
   });
 
   it("survives the file not existing at all", async () => {
-    expect(await readSecrets(path.join(PROJECT_ROOT, ".secrets-absent"))).toEqual({});
+    expect(
+      await readSecrets(path.join(PROJECT_ROOT, ".secrets-absent")),
+    ).toEqual({});
   });
 
   it("keeps everything but the Cloudflare variables out of wrangler's environment", () => {
@@ -76,7 +83,6 @@ describe("the secrets file", () => {
     expect(env.STRIPE_SECRET_KEY).toBeUndefined();
     expect(env.PATH).toBe("/usr/bin");
   });
-
 });
 
 describe("deploying", () => {

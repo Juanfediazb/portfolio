@@ -16,11 +16,16 @@ about running, testing and shipping it.
 
 ### The pages
 
-| Route     | Page                      |
-| --------- | ------------------------- |
-| `/`       | the film: a scroll tour   |
-| `/home`   | the portfolio             |
-| `/school` | the coursework            |
+| Route         | Page                    |
+| ------------- | ----------------------- |
+| `/`           | the film: a scroll tour |
+| `/portfolio`  | the portfolio           |
+| `/experience` | work history and skills |
+| `/education`  | the Epitech coursework  |
+| `/projects`   | things I built          |
+
+`/home` still works and redirects to `/portfolio`; `/school` redirects to
+`/education`.
 
 Pretty URLs are the host's job — Cloudflare `html_handling`, nginx `try_files`,
 and a rewrite table in the local server — so nothing ships an `_redirects` file.
@@ -43,25 +48,27 @@ and a rewrite table in the local server — so nothing ships an `_redirects` fil
 
 ## What's in here
 
-| Path                              | What it does                                                      |
-| --------------------------------- | ----------------------------------------------------------------- |
-| `home.html`                       | The portfolio, served at `/home`: experience, education, projects  |
-| `school.html`                     | The Epitech coursework, served at `/school`                       |
-| `world.html`, `world.js`          | The front page: the scroll world, and its config                  |
-| `world/`                          | The film: scene sources, the render + motion steps, and `out/`    |
-| `style.css`                       | The tokens, the type scale, the spacing scale, then the rules     |
-| `index.js`                        | The local server. No dependencies, only Node's own modules        |
-| `worker.js`                       | Hands every request to the static asset binding                   |
-| `scripts/build.mjs`               | Assembles `dist/` for Docker and Cloudflare                       |
-| `scripts/deploy.mjs`              | Builds and uploads, reading credentials from `.secrets`           |
-| `bar.js`                          | Turns the bar solid once the page scrolls                         |
-| `docs/style.md`                   | Why the site looks the way it does, and how to change it          |
-| `test/`                           | Tests for the server, the pages, the styles, the build and film   |
-| `Dockerfile`, `docker/nginx.conf` | The container that serves `dist/`                                 |
+| Path                              | What it does                                                        |
+| --------------------------------- | ------------------------------------------------------------------- |
+| `portfolio.html`                  | The portfolio, served at `/portfolio`: a short summary of each part |
+| `experience.html`                 | Work history and skills, served at `/experience`                    |
+| `education.html`                  | The Epitech coursework, served at `/education`                      |
+| `projects.html`                   | The things I built, served at `/projects`                           |
+| `world.html`, `world.js`          | The front page: the scroll world, and its config                    |
+| `world/`                          | The film: scene sources, the render + motion steps, and `out/`      |
+| `style.css`                       | The tokens, the type scale, the spacing scale, then the rules       |
+| `index.js`                        | The local server. No dependencies, only Node's own modules          |
+| `worker.js`                       | Hands every request to the static asset binding                     |
+| `scripts/build.mjs`               | Assembles `dist/` for Docker and Cloudflare                         |
+| `scripts/deploy.mjs`              | Builds and uploads, reading credentials from `.secrets`             |
+| `bar.js`                          | Turns the bar solid once the page scrolls                           |
+| `docs/style.md`                   | Why the site looks the way it does, and how to change it            |
+| `test/`                           | Tests for the server, the pages, the styles, the build and film     |
+| `Dockerfile`, `docker/nginx.conf` | The container that serves `dist/`                                   |
 
 ## Editing the text
 
-Everything you might want to change is in `home.html` (the portfolio) or
+Everything you might want to change is in `portfolio.html` (the portfolio) or
 `world.js` (the world's copy):
 
 - **Contact details** — search for `juan-felipe.diaz-bustamante` and replace
@@ -74,7 +81,9 @@ Everything you might want to change is in `home.html` (the portfolio) or
   means changing the bar's nav and the world's sections as well.
 - **Where I have worked** — the rows live under `<ul class="werk">`, one
   `.werk-row` each, with the years in the left column.
-- **School work** — the coursework is in `school.html`, served at `/school`.
+- **Education** — the long coursework list is in `education.html`, served at
+  `/education`. Work history is in `experience.html` and the things I built are
+  in `projects.html`.
 
 ## The style
 
@@ -115,9 +124,9 @@ is not committed; `world/out` is the film the site ships.
 
 ## Tests
 
-`pnpm test` runs the suites for the server, the portfolio page, the school
-page, the styles, the bar, the build, the deploy, the project promises and the
-film. Every page is checked twice: once by a test that loads it, once by hand
+`pnpm test` runs the suites for the server, the portfolio page, the experience,
+education and projects pages, the styles, the bar, the build, the deploy, the
+project promises and the film. Every page is checked twice: once by a test that loads it, once by hand
 with Lighthouse at 390px wide.
 
 ## Conventions
@@ -136,14 +145,14 @@ runs `pnpm build` and uploads `dist/` as a Worker that serves static files.
 `.github/workflows/ci.yml` only runs the tests and the build, so nothing can
 deploy twice.
 
-| Field           | Value                                        |
-| --------------- | -------------------------------------------- |
-| Worker name     | `portfolio` — must match `wrangler.toml`     |
-| Git branch      | `main`                                       |
-| Root directory  | `page_server`                                |
-| Build command   | `pnpm build`                                 |
-| Deploy command  | `npx wrangler deploy`                        |
-| Preview command | leave the default                            |
+| Field           | Value                                    |
+| --------------- | ---------------------------------------- |
+| Worker name     | `portfolio` — must match `wrangler.toml` |
+| Git branch      | `main`                                   |
+| Root directory  | `page_server`                            |
+| Build command   | `pnpm build`                             |
+| Deploy command  | `npx wrangler deploy`                    |
+| Preview command | leave the default                        |
 
 `wrangler.toml` must keep the `[previews]` block: branch builds run
 `wrangler preview`, and without that block they refuse to run.

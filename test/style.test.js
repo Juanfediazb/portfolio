@@ -7,7 +7,10 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const PROJECT_ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
 const css = readFileSync(path.join(PROJECT_ROOT, "style.css"), "utf8");
 
 const MOTION = /@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{/;
@@ -28,7 +31,11 @@ function blocks(source, opener) {
       else if (source[i] === "}") {
         depth -= 1;
         if (depth === 0) {
-          found.push({ start: match.index, end: i, body: source.slice(open + 1, i) });
+          found.push({
+            start: match.index,
+            end: i,
+            body: source.slice(open + 1, i),
+          });
           pattern.lastIndex = i + 1;
           break;
         }
@@ -152,7 +159,14 @@ describe("the scroll animations", () => {
   });
 
   it("has no tractor feed, deck or ascii ruler left over", () => {
-    for (const gone of [".sprocket", "--dots", "====", "scroll-snap", ".slide", ".count"]) {
+    for (const gone of [
+      ".sprocket",
+      "--dots",
+      "====",
+      "scroll-snap",
+      ".slide",
+      ".count",
+    ]) {
       expect(css, gone).not.toContain(gone);
     }
   });
@@ -161,7 +175,9 @@ describe("the scroll animations", () => {
     const used = [...css.matchAll(/animation:\s*([\w-]+)/g)]
       .map((match) => match[1])
       .filter((name) => name !== "none");
-    const defined = [...css.matchAll(/@keyframes\s+([\w-]+)/g)].map((match) => match[1]);
+    const defined = [...css.matchAll(/@keyframes\s+([\w-]+)/g)].map(
+      (match) => match[1],
+    );
 
     expect(used.length).toBeGreaterThan(3);
     for (const name of new Set(used)) {
@@ -173,7 +189,9 @@ describe("the scroll animations", () => {
     const [scroll] = blocks(css, SUPPORTS);
     const motion = blocks(scroll.body, MOTION)[0].body;
 
-    for (const rule of motion.matchAll(/animation:\s*[\w-]+[^;]*;[\s\S]*?(?=})/g)) {
+    for (const rule of motion.matchAll(
+      /animation:\s*[\w-]+[^;]*;[\s\S]*?(?=})/g,
+    )) {
       const shorthand = rule[0].indexOf("animation:");
       const timeline = rule[0].indexOf("animation-timeline:");
       expect(timeline, rule[0].slice(0, 40)).toBeGreaterThan(shorthand);
@@ -184,7 +202,13 @@ describe("the scroll animations", () => {
     const [scroll] = blocks(css, SUPPORTS);
     const motion = blocks(scroll.body, MOTION)[0].body;
 
-    for (const selector of [".rule", ".heading", ".project", ".leader", ".werk-row"]) {
+    for (const selector of [
+      ".rule",
+      ".heading",
+      ".project",
+      ".leader",
+      ".werk-row",
+    ]) {
       expect(motion, selector).toContain(selector);
     }
   });
@@ -192,10 +216,9 @@ describe("the scroll animations", () => {
 
 describe("the design tokens", () => {
   const tokens = Object.fromEntries(
-    [...css.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)].map((match) => [
-      match[1],
-      match[2],
-    ]),
+    [...css.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)].map(
+      (match) => [match[1], match[2]],
+    ),
   );
 
   const channel = (value) => {
@@ -209,13 +232,19 @@ describe("the design tokens", () => {
   };
 
   const contrast = (one, other) => {
-    const [lighter, darker] = [luminance(one), luminance(other)].sort((a, b) => b - a);
+    const [lighter, darker] = [luminance(one), luminance(other)].sort(
+      (a, b) => b - a,
+    );
     return (lighter + 0.05) / (darker + 0.05);
   };
 
   it("defines every token it uses", () => {
-    const defined = new Set([...css.matchAll(/--([a-z0-9-]+)\s*:/g)].map((match) => match[1]));
-    const used = new Set([...css.matchAll(/var\(--([a-z0-9-]+)/g)].map((match) => match[1]));
+    const defined = new Set(
+      [...css.matchAll(/--([a-z0-9-]+)\s*:/g)].map((match) => match[1]),
+    );
+    const used = new Set(
+      [...css.matchAll(/var\(--([a-z0-9-]+)/g)].map((match) => match[1]),
+    );
 
     expect([...used].filter((name) => !defined.has(name))).toEqual([]);
   });
@@ -224,7 +253,9 @@ describe("the design tokens", () => {
     expect(tokens.bg, "no background token").toBeTruthy();
 
     for (const name of ["ink", "ink-soft", "accent"]) {
-      expect(contrast(tokens[name], tokens.bg), name).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(tokens[name], tokens.bg), name).toBeGreaterThanOrEqual(
+        4.5,
+      );
     }
 
     // the faint tone is for marks like the little list dots, never for sentences
@@ -239,15 +270,22 @@ describe("the design tokens", () => {
 
   it("keeps backgrounds flat and type upright", () => {
     // A gradient clipped to heading glyphs is text; surface fills remain flat.
-    const surfaces = css.replace(/background: linear-gradient[^;]+;\s*background-clip: text;/g, "");
+    const surfaces = css.replace(
+      /background: linear-gradient[^;]+;\s*background-clip: text;/g,
+      "",
+    );
     expect(surfaces).not.toMatch(/background[^;{}]*gradient/i);
     expect(css).not.toContain("font-style: italic");
     expect(css).not.toMatch(/font-weight:\s*(800|900)/);
   });
 
   it("takes its sizes from the type scale", () => {
-    const sizes = [...css.matchAll(/--fs-[a-z0-9]+:\s*(\d+)px/g)].map((match) => Number(match[1]));
+    const sizes = [...css.matchAll(/--fs-[a-z0-9]+:\s*(\d+)px/g)].map((match) =>
+      Number(match[1]),
+    );
 
-    expect(sizes.sort((a, b) => a - b)).toEqual([12, 14, 16, 18, 20, 24, 30, 36, 48, 60]);
+    expect(sizes.sort((a, b) => a - b)).toEqual([
+      12, 14, 16, 18, 20, 24, 30, 36, 48, 60,
+    ]);
   });
 });

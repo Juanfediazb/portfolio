@@ -1,6 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
-import { access, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import {
+  access,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  stat,
+  writeFile,
+} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,7 +26,9 @@ import {
 const hasProjects = PROJECT_DIRS.every((name) =>
   existsSync(path.join(DEFAULT_WORKSPACE, name)),
 );
-const hasDocs = DOC_FILES.every((name) => existsSync(path.join(DEFAULT_WORKSPACE, name)));
+const hasDocs = DOC_FILES.every((name) =>
+  existsSync(path.join(DEFAULT_WORKSPACE, name)),
+);
 
 let outDir;
 
@@ -40,13 +50,20 @@ afterAll(async () => {
 });
 
 describe("the build", () => {
-  it("writes the world as the front page and the deck at /home, byte for byte", async () => {
+  it("writes the world as the front page and the deck at /portfolio, byte for byte", async () => {
     const world = await readFile(path.join(PROJECT_ROOT, "world.html"), "utf8");
-    const pages = ["home.html", "experience.html", "education.html", "projects.html"];
+    const pages = [
+      "portfolio.html",
+      "experience.html",
+      "education.html",
+      "projects.html",
+    ];
 
     expect(await read("index.html")).toBe(world);
     for (const page of pages) {
-      expect(await read(page), page).toBe(await readFile(path.join(PROJECT_ROOT, page), "utf8"));
+      expect(await read(page), page).toBe(
+        await readFile(path.join(PROJECT_ROOT, page), "utf8"),
+      );
     }
   });
 
@@ -54,16 +71,16 @@ describe("the build", () => {
     expect(await size("style.css")).toBeGreaterThan(500);
   });
 
-  it("puts the world on the front page and the portfolio at /home", async () => {
+  it("puts the world on the front page and the portfolio at /portfolio", async () => {
     const index = await read("index.html");
-    const home = await read("home.html");
+    const home = await read("portfolio.html");
 
     expect(index).toContain("The print shop");
     expect(index).toContain('src="/world/engine.js"');
     expect(home).toContain("Websites, presentations and small tools");
     expect(home).toContain('id="experience"');
 
-    // /home is a rewrite, so the page is addressable without the extension
+    // /portfolio is a rewrite, so the page is addressable without the extension
     // pretty URLs are the host's job (Cloudflare html_handling, nginx try_files),
     // so the build ships no _redirects for them
     expect(await exists("_redirects")).toBe(false);
@@ -71,7 +88,7 @@ describe("the build", () => {
 
   it("ships the bar script, and no deck", async () => {
     expect(await size("bar.js")).toBeGreaterThan(500);
-    expect(await read("home.html")).toContain('src="/bar.js"');
+    expect(await read("portfolio.html")).toContain('src="/bar.js"');
     expect(await read("_headers")).toContain("/bar.js");
     expect(await exists("slides.js")).toBe(false);
   });
@@ -82,7 +99,9 @@ describe("the build", () => {
     expect(files).toContain("engine.js");
     expect(files.filter((name) => name.startsWith("dive-"))).toHaveLength(5);
     expect(files.filter((name) => name.startsWith("wipe-"))).toHaveLength(4);
-    expect(files.filter((name) => name.startsWith("still-")).length).toBeGreaterThanOrEqual(5);
+    expect(
+      files.filter((name) => name.startsWith("still-")).length,
+    ).toBeGreaterThanOrEqual(5);
     // the paper edge is a build intermediate, not a shipped asset
     expect(files).not.toContain("sheet-edge.png");
 
@@ -97,7 +116,9 @@ describe("the build", () => {
       const entries = await readdir(dir, { withFileTypes: true });
       const files = await Promise.all(
         entries.map((entry) =>
-          entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)],
+          entry.isDirectory()
+            ? walk(path.join(dir, entry.name))
+            : [path.join(dir, entry.name)],
         ),
       );
       return files.flat();
@@ -109,20 +130,27 @@ describe("the build", () => {
     }
   });
 
-  it.skipIf(!hasProjects)("includes both client sites, website and presentation", async () => {
-    for (const project of PROJECT_DIRS) {
-      expect(await size(path.join("projects", project, "index.html")), project).toBeGreaterThan(
-        500,
-      );
-      expect(await size(path.join("projects", project, "pitch.html")), project).toBeGreaterThan(
-        500,
-      );
-      expect(
-        await size(path.join("projects", project, "assets", "css", "site.css")),
-        project,
-      ).toBeGreaterThan(100);
-    }
-  });
+  it.skipIf(!hasProjects)(
+    "includes both client sites, website and presentation",
+    async () => {
+      for (const project of PROJECT_DIRS) {
+        expect(
+          await size(path.join("projects", project, "index.html")),
+          project,
+        ).toBeGreaterThan(500);
+        expect(
+          await size(path.join("projects", project, "pitch.html")),
+          project,
+        ).toBeGreaterThan(500);
+        expect(
+          await size(
+            path.join("projects", project, "assets", "css", "site.css"),
+          ),
+          project,
+        ).toBeGreaterThan(100);
+      }
+    },
+  );
 
   it.skipIf(!hasDocs)("includes the business plans", async () => {
     for (const doc of DOC_FILES) {
@@ -141,7 +169,7 @@ describe("the build", () => {
       "bar.js",
       "education.html",
       "experience.html",
-      "home.html",
+      "portfolio.html",
       "index.html",
       "projects.html",
       "style.css",
@@ -176,7 +204,7 @@ describe("the build", () => {
   it("does not leak local file paths into the site", async () => {
     for (const file of ["index.html", "404.html", "style.css"]) {
       expect(await read(file)).not.toContain(PROJECT_ROOT);
-      expect(await read(file)).not.toContain("/home/");
+      expect(await read(file)).not.toContain("/portfolio/");
     }
   });
 
@@ -198,8 +226,12 @@ describe("the link checker", () => {
 
   it("resolves folders to their index page", () => {
     expect(resolveAsset("/site", "/")).toBe(path.join("/site", "index.html"));
-    expect(resolveAsset("/site", "/projects/x/")).toBe(path.join("/site", "projects/x/index.html"));
-    expect(resolveAsset("/site", "/style.css?v=2")).toBe(path.join("/site", "style.css"));
+    expect(resolveAsset("/site", "/projects/x/")).toBe(
+      path.join("/site", "projects/x/index.html"),
+    );
+    expect(resolveAsset("/site", "/style.css?v=2")).toBe(
+      path.join("/site", "style.css"),
+    );
   });
 
   it("catches a link that goes nowhere", async () => {

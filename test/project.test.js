@@ -6,7 +6,10 @@ import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const PROJECT_ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
 
 const read = (rel) => readFile(path.join(PROJECT_ROOT, rel), "utf8");
 const exists = (rel) =>
@@ -27,7 +30,9 @@ describe("the project", () => {
 
   it("imports nothing but Node's own modules in the server", async () => {
     const source = await read("index.js");
-    const imports = [...source.matchAll(/from "([^"]+)"/g)].map((match) => match[1]);
+    const imports = [...source.matchAll(/from "([^"]+)"/g)].map(
+      (match) => match[1],
+    );
 
     expect(imports.length).toBeGreaterThan(0);
     for (const specifier of imports) {
@@ -47,7 +52,14 @@ describe("the project", () => {
   it("exposes the commands the pipelines call", async () => {
     const pkg = JSON.parse(await read("package.json"));
 
-    for (const script of ["start", "dev", "dev:worker", "build", "test", "deploy"]) {
+    for (const script of [
+      "start",
+      "dev",
+      "dev:worker",
+      "build",
+      "test",
+      "deploy",
+    ]) {
       expect(pkg.scripts[script], script).toBeTruthy();
     }
     expect(pkg.scripts.deploy).toContain("scripts/deploy.mjs");
@@ -76,10 +88,21 @@ describe("the project", () => {
   it("ships only the portfolio pages", async () => {
     const build = await read("scripts/build.mjs");
 
-    for (const page of ["world.html", "home.html", "experience.html", "education.html", "projects.html"]) {
+    for (const page of [
+      "world.html",
+      "portfolio.html",
+      "experience.html",
+      "education.html",
+      "projects.html",
+    ]) {
       expect(build, page).toContain(`"${page}"`);
     }
-    for (const page of ["services.html", "blog.html", "account.html", "school.html"]) {
+    for (const page of [
+      "services.html",
+      "blog.html",
+      "account.html",
+      "school.html",
+    ]) {
       expect(build, page).not.toContain(`"${page}"`);
     }
   });
@@ -109,7 +132,17 @@ describe("the project", () => {
   });
 
   it("still has the files the scripts need", async () => {
-    for (const file of ["home.html", "world.html", "school.html", "style.css", "index.js", "worker.js", "vitest.config.js"]) {
+    for (const file of [
+      "portfolio.html",
+      "world.html",
+      "experience.html",
+      "education.html",
+      "projects.html",
+      "style.css",
+      "index.js",
+      "worker.js",
+      "vitest.config.js",
+    ]) {
       expect(await exists(file), file).toBe(true);
     }
     for (const file of ["scripts/build.mjs", "scripts/deploy.mjs", "bar.js"]) {

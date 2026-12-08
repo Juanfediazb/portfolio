@@ -10,7 +10,10 @@ import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
 import { openExternalActions, sceneStep, world } from "../world.js";
 
-const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const PROJECT_ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
 const OUT = path.join(PROJECT_ROOT, "world", "out");
 const read = (file) => readFile(path.join(PROJECT_ROOT, file), "utf8");
 
@@ -44,7 +47,10 @@ describe("the film the config points at", () => {
     for (const section of world.sections) {
       for (const ref of [section.still, section.clip]) {
         const { size } = await stat(assetFor(ref));
-        expect(size, `${ref} is ${(size / 1024 / 1024).toFixed(1)} MB`).toBeLessThan(limit);
+        expect(
+          size,
+          `${ref} is ${(size / 1024 / 1024).toFixed(1)} MB`,
+        ).toBeLessThan(limit);
       }
     }
   });
@@ -177,8 +183,10 @@ describe("the copy, by the landing page rules", () => {
     const last = sections[sections.length - 1];
 
     expect(withCta).toHaveLength(1);
-    expect(last.cta.primary.href).toMatch(/^https:\/\/mail\.google\.com\/mail\//);
-    expect(last.cta.secondary.href).toBe("/home"); // the portfolio page
+    expect(last.cta.primary.href).toMatch(
+      /^https:\/\/mail\.google\.com\/mail\//,
+    );
+    expect(last.cta.secondary.href).toBe("/portfolio"); // the portfolio page
     for (const action of Object.values(last.cta)) {
       expect(action.label).not.toMatch(/learn more|submit|click here/i);
     }
@@ -215,7 +223,10 @@ describe("one gesture, one scene", () => {
   it("keeps the whole film short enough that a gesture is a scene", () => {
     // count the real per-section dwell, not just the defaults
     const screens =
-      world.sections.reduce((total, section) => total + (section.scroll ?? world.diveScroll), 0) +
+      world.sections.reduce(
+        (total, section) => total + (section.scroll ?? world.diveScroll),
+        0,
+      ) +
       world.connectors.length * world.connScroll;
 
     expect(world.diveScroll).toBeLessThanOrEqual(0.8);
@@ -228,7 +239,9 @@ describe("the world page", () => {
   it("describes itself", () => {
     expect(document.documentElement.getAttribute("lang")).toBe("en");
     expect(document.title).toBe("Portfolio - Juan Felipe Diaz");
-    expect(document.querySelector('meta[name="description"]')?.content.length).toBeGreaterThan(40);
+    expect(
+      document.querySelector('meta[name="description"]')?.content.length,
+    ).toBeGreaterThan(40);
     expect(document.querySelector('meta[property="og:title"]')).toBeTruthy();
     expect(document.querySelector('link[rel="icon"]')).toBeTruthy();
   });
@@ -243,23 +256,27 @@ describe("the world page", () => {
     expect(headings).toHaveLength(1);
     expect(headings[0].textContent).toContain("print shop");
 
-    const scripts = [...document.querySelectorAll("script[src]")].map((script) =>
-      script.getAttribute("src"),
+    const scripts = [...document.querySelectorAll("script[src]")].map(
+      (script) => script.getAttribute("src"),
     );
     expect(scripts).toEqual(["/world/engine.js", "/world.js"]);
-    expect(document.querySelector('script[src="/world.js"]').getAttribute("type")).toBe("module");
+    expect(
+      document.querySelector('script[src="/world.js"]').getAttribute("type"),
+    ).toBe("module");
   });
 
   it("still offers a way in without JavaScript", () => {
     const fallback = document.querySelector("noscript");
 
     expect(fallback.textContent).toContain("five slide version");
-    expect(fallback.querySelector('a[href="/home"]')).toBeTruthy();
-    expect(fallback.querySelector('a[href^="https://mail.google.com/mail/"]')).toBeTruthy();
+    expect(fallback.querySelector('a[href="/portfolio"]')).toBeTruthy();
+    expect(
+      fallback.querySelector('a[href^="https://mail.google.com/mail/"]'),
+    ).toBeTruthy();
   });
 
   it("keeps the deck reachable from the world", () => {
-    expect(world.brand.href).toBe("/home");
+    expect(world.brand.href).toBe("/portfolio");
   });
 
   it("keeps the primary button readable on the dark sheet", () => {
@@ -271,7 +288,7 @@ describe("the world page", () => {
     const dom = new JSDOM(`
       <div class="sw-copy__cta">
         <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=jfdiazbus%40gmail.com">Email me</a>
-        <a href="/home">See the portfolio</a>
+        <a href="/portfolio">See the portfolio</a>
       </div>
     `);
 
@@ -297,7 +314,13 @@ describe("the vendored engine", () => {
   it("feeds the engine the same tokens the site uses, so the world matches", async () => {
     const page = await read("world.html");
 
-    for (const token of ["--sw-bg", "--sw-ink", "--sw-ink-soft", "--sw-accent", "--sw-font-body"]) {
+    for (const token of [
+      "--sw-bg",
+      "--sw-ink",
+      "--sw-ink-soft",
+      "--sw-accent",
+      "--sw-font-body",
+    ]) {
       expect(page, token).toContain(token);
     }
 

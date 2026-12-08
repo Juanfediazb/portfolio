@@ -3,6 +3,8 @@
 // and reader accounts live in the separate personal page.
 
 const REDIRECTS = new Map([
+  ["/home", "/portfolio"],
+  ["/home/", "/portfolio"],
   ["/school", "/education"],
   ["/school/", "/education"],
 ]);
