@@ -1,23 +1,17 @@
-/* An open, sky blue identity for independent work and ideas. */
-
 :root {
-  /* surfaces */
   --bg: #000000;
   --surface: #181818;
   --surface-2: #1f1f1f;
   --line: rgba(255, 255, 255, 0.08);
   --line-strong: rgba(255, 255, 255, 0.16);
 
-  /* text */
   --ink: #ffffff;
   --ink-soft: #a3a3a3;
   --ink-faint: #737373;
 
-  /* Sky blue keeps links and controls clear against dark surfaces. */
   --accent: #8bd5ff;
   --accent-deep: #21658c;
 
-  /* type: one step per Tailwind step, so nothing is invented ad hoc */
   --fs-xs: 12px;
   --fs-sm: 14px;
   --fs-base: 16px;
@@ -29,7 +23,6 @@
   --fs-5xl: 48px;
   --fs-6xl: 60px;
 
-  /* spacing scale */
   --sp-25: 2px;
   --sp-50: 4px;
   --sp-75: 8px;
@@ -53,7 +46,6 @@
   --page-pad: clamp(24px, 5vw, 64px);
   --bar-h: 72px;
 
-  /* motion: mass and spring, never a default ease */
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
   --slow: 500ms;
 
@@ -69,11 +61,9 @@
 
 html {
   background: var(--bg);
-  /* an anchor never lands underneath the fixed bar */
   scroll-padding-top: var(--bar-h);
 }
 
-/* anchors glide rather than jump */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -140,9 +130,6 @@ p {
   font-size: var(--fs-sm);
 }
 
-/* Any link that is not part of a styled row still has to be readable: without
-   this, an anchor inside a paragraph falls back to the browser's own link
-   colour, which is unreadable on a near black background. */
 a {
   color: var(--accent);
   text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
@@ -155,7 +142,6 @@ a:focus-visible {
   text-decoration-color: currentColor;
 }
 
-/* -- the sheet: one flat background behind everything -------------------- */
 
 .sheet {
   position: relative;
@@ -170,10 +156,7 @@ a:focus-visible {
   padding: 0 var(--page-pad);
 }
 
-/* -- the bar ------------------------------------------------------------- */
 
-/* Transparent over the top of the page, then solid once you scroll. The
-   script only flips the class; the look lives here. */
 .topbar {
   position: fixed;
   inset: 0 0 auto;
@@ -215,7 +198,6 @@ a:focus-visible {
   flex: 1 1 auto;
   align-items: center;
   gap: var(--sp-300);
-  /* a long enough nav scrolls sideways on a phone rather than wrapping */
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -237,7 +219,6 @@ a:focus-visible {
   color: var(--ink);
 }
 
-/* the page (or slide) you are looking at */
 .topbar nav a[aria-current] {
   color: var(--ink);
   font-weight: 500;
@@ -252,11 +233,7 @@ a:focus-visible {
   border-radius: var(--r-full);
 }
 
-/* -- the phone menu ------------------------------------------------------ */
 
-/* Hidden until the script says it can drive it. Without bar.js the nav stays a
-   plain scrollable row, so the links are never behind a button that cannot
-   open. */
 .topbar__menu {
   display: none;
   flex: 0 0 auto;
@@ -300,7 +277,6 @@ a:focus-visible {
   top: 5px;
 }
 
-/* the lines rotate into an X rather than disappearing */
 .topbar--open .topbar__bars {
   background: transparent;
 }
@@ -326,7 +302,6 @@ a:focus-visible {
   }
 }
 
-/* -- buttons ------------------------------------------------------------- */
 
 .btn {
   display: inline-flex;
@@ -383,10 +358,7 @@ a:focus-visible {
   }
 }
 
-/* -- page titles --------------------------------------------------------- */
 
-/* The h1 leads the page, capped so its lines break where the thought breaks,
-   with room above it for the fixed bar. */
 .page-title {
   margin: 0 0 var(--sp-400);
   padding-block-start: calc(var(--bar-h) + var(--sp-700));
@@ -401,7 +373,6 @@ a:focus-visible {
   margin-top: calc(var(--sp-400) * -1 + var(--sp-200));
 }
 
-/* -- section headings ---------------------------------------------------- */
 
 .heading {
   margin: 0 0 var(--sp-200);
@@ -415,7 +386,6 @@ a:focus-visible {
   font-size: var(--fs-lg);
 }
 
-/* a hairline between sections, where the page used to print a row of equals */
 .rule {
   height: 1px;
   margin: var(--sp-700) 0 var(--sp-600);
@@ -427,10 +397,6 @@ a:focus-visible {
   background: color-mix(in srgb, var(--line) 60%, transparent);
   margin-block: var(--sp-500);
 }
-/* -- slides: one screen each, snapping like a deck ----------------------- */
-/* centring with auto margins, so a slide taller than the screen
-   (a narrow phone, say) still starts at its first line instead of being
-   cropped at the top the way `justify-content: center` would crop it */
 .lede {
   margin: 0;
   max-width: 60ch;
@@ -441,13 +407,10 @@ a:focus-visible {
 .page p {
   max-width: var(--measure);
 }
-/* aside links: the tour from the title page, the school work from the listing */
-.tour,
 .more {
   margin: var(--sp-300) 0 0;
 }
 
-.tour a,
 .more a {
   color: var(--ink);
   text-decoration: none;
@@ -455,15 +418,12 @@ a:focus-visible {
   padding-bottom: 1px;
 }
 
-.tour a:hover,
-.tour a:focus-visible,
 .more a:hover,
 .more a:focus-visible {
   border-bottom-color: var(--accent);
   color: var(--accent);
 }
 
-/* -- where I have worked: a row per job, divided by hairlines ------------ */
 
 .werk {
   list-style: none;
@@ -492,7 +452,6 @@ a:focus-visible {
   min-width: 0;
 }
 
-/* -- prices, what is included, and the questions ------------------------ */
 
 .tagline {
   margin: 0 0 var(--sp-600);
@@ -534,10 +493,6 @@ a:focus-visible {
   border-radius: var(--r-full);
   background: var(--ink-faint);
 }
-
-/* -- the five services at a glance --------------------------------------- */
-/* A real table, because it is one: rows of comparable facts. The first column
-   links into the card that sells the thing. */
 
 .offers {
   width: 100%;
@@ -593,7 +548,6 @@ a:focus-visible {
   white-space: nowrap;
 }
 
-/* -- the two branches, each a run of cards ------------------------------- */
 
 .branch {
   margin-top: var(--sp-700);
@@ -608,7 +562,6 @@ a:focus-visible {
   color: var(--ink-soft);
 }
 
-/* what the price leaves out, said before the buy button rather than after */
 .excluded {
   margin: var(--sp-300) 0 0;
   padding-top: var(--sp-200);
@@ -656,7 +609,6 @@ a:focus-visible {
   color: var(--ink-soft);
 }
 
-/* -- plain sections, for pages that are not a deck ----------------------- */
 
 .block {
   padding-block: var(--sp-800);
@@ -670,7 +622,6 @@ a:focus-visible {
   max-width: 92ch;
 }
 
-/* -- cards --------------------------------------------------------------- */
 
 .project {
   padding: var(--sp-400);
@@ -718,7 +669,6 @@ a:focus-visible {
   color: var(--accent);
 }
 
-/* the buy buttons: one clear action per offer */
 .project .links a.buy {
   padding: var(--sp-100) var(--sp-300);
   border: 0;
@@ -735,7 +685,6 @@ a:focus-visible {
   color: var(--bg);
 }
 
-/* -- contact rows ------------------------------------------------------- */
 
 .leaders {
   list-style: none;
@@ -786,7 +735,6 @@ a:focus-visible {
   color: var(--accent);
 }
 
-/* -- footer -------------------------------------------------------------- */
 .eof {
   margin: 0 0 var(--sp-50);
   font-size: var(--fs-base);
@@ -821,7 +769,6 @@ footer .links a:focus-visible {
   color: var(--ink);
 }
 
-/* -- blog ---------------------------------------------------------------- */
 
 .blog-status {
   min-height: 1.5em;
@@ -1229,7 +1176,6 @@ footer .links a:focus-visible {
   color: var(--ink-soft);
 }
 
-/* -- accounts and comments ----------------------------------------------- */
 
 .blog-comments {
   margin-top: var(--sp-700);
@@ -1304,12 +1250,7 @@ footer .links a:focus-visible {
   color: var(--ink-soft);
 }
 
-/* -- motion: content arrives, it does not appear ------------------------- */
 
-/* A reveal settles into place; it does not fade in. Anything dimmer than the
-   tokens themselves is not legible on a near black background, so fading text
-   means text that cannot be read while it arrives: an audit cannot tell that
-   apart from text that is simply too dim. The movement carries the reveal. */
 @keyframes reveal {
   from {
     translate: 0 var(--sp-100);
@@ -1319,7 +1260,6 @@ footer .links a:focus-visible {
   }
 }
 
-/* a hairline draws itself across */
 @keyframes wipe-x {
   from {
     transform: scaleX(0);
@@ -1336,7 +1276,6 @@ footer .links a:focus-visible {
   }
 }
 
-/* -- scroll: sections arrive as they come into view ---------------------- */
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -1369,7 +1308,6 @@ footer .links a:focus-visible {
   }
 }
 
-/* -- small screens ------------------------------------------------------- */
 
 @media (max-width: 767px) {
   :root {
@@ -1380,7 +1318,6 @@ footer .links a:focus-visible {
     display: none;
   }
 
-  /* the bar keeps its actions, and the nav scrolls if the labels are long */
   .topbar {
     gap: var(--sp-200);
   }
@@ -1418,8 +1355,6 @@ footer .links a:focus-visible {
     flex-basis: auto;
   }
 
-  /* the comparison table stacks rather than scrolling sideways: each row
-     becomes a small block, and the cells that need a name carry one */
   .offers {
     margin-block: var(--sp-400);
   }
@@ -1478,7 +1413,6 @@ footer .links a:focus-visible {
     display: inline-flex;
   }
 
-  /* the row would collide with the button, so the panel carries the links */
   .topbar--enhanced nav {
     position: fixed;
     inset: var(--bar-h) 0 0;
@@ -1503,12 +1437,10 @@ footer .links a:focus-visible {
     color: var(--ink);
   }
 
-  /* a full width row does not need the current page underline */
   .topbar--enhanced nav a[aria-current]::after {
     display: none;
   }
 
-  /* keep the page's main action in the bar; the name gives up width first */
   .topbar--enhanced > .btn {
     display: inline-flex;
   }
@@ -1541,10 +1473,8 @@ footer .links a:focus-visible {
   }
 }
 
-/* -- print: it is still a document -------------------------------------- */
 
 @media print {
-  /* a printed page shows everything, so no scroll-driven state may hide it */
   *,
   *::before,
   *::after {
@@ -1562,7 +1492,6 @@ footer .links a:focus-visible {
     background: #fff;
   }
 
-  /* a printed page carries the bar at the top of the sheet, not floating over it */
   .topbar {
     position: static;
     height: auto;
@@ -1581,7 +1510,6 @@ footer .links a:focus-visible {
     background: #fff;
   }
 
-  /* the buy pill would print as a solid black block; on paper it is a label */
   .project .links a.buy {
     background: #fff;
     border: 1px solid #ccc;
@@ -1610,7 +1538,6 @@ footer .links a:focus-visible {
   }
 }
 
-/* Freedom is room to read, build and follow your own direction. */
 .freedom-intro {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(160px, 240px);

@@ -1,11 +1,3 @@
-// Ships the site to Cloudflare.
-//
-//   pnpm run deploy                build dist/, then upload it
-//   pnpm run deploy -- --dry-run   build, then report what would upload
-//
-// Credentials come from .secrets when it has values in it. Leave it empty and
-// wrangler falls back to the session from `pnpm exec wrangler login`.
-
 import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -18,7 +10,6 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const PROJECT_ROOT = path.resolve(HERE, "..");
 export const SECRETS_FILE = path.join(PROJECT_ROOT, ".secrets");
 
-/** KEY=value lines, ignoring comments, blank lines and empty values. */
 export function parseSecrets(text) {
   const values = {};
 
@@ -37,7 +28,6 @@ export async function readSecrets(file = SECRETS_FILE) {
   return parseSecrets(await readFile(file, "utf8").catch(() => ""));
 }
 
-/** Where the installed wrangler starts, whichever package manager put it there. */
 export function wranglerEntry() {
   const require = createRequire(import.meta.url);
   const manifestPath = require.resolve("wrangler/package.json");
@@ -47,16 +37,10 @@ export function wranglerEntry() {
   return path.join(path.dirname(manifestPath), entry);
 }
 
-/** Arguments after the script name, minus the `--` pnpm inserts. */
 export function cliArgs(argv = process.argv.slice(2)) {
   return argv.filter((arg) => arg !== "--");
 }
 
-/**
- * Only the Cloudflare variables reach wrangler. `.secrets` also holds the
- * Stripe key the stripe suite reads, and a child process that only uploads
- * files has no business being handed it.
- */
 export function wranglerEnv(secrets, env = process.env) {
   const cloudflare = Object.fromEntries(
     Object.entries(secrets).filter(([name]) => name.startsWith("CLOUDFLARE_")),
@@ -65,7 +49,6 @@ export function wranglerEnv(secrets, env = process.env) {
   return { ...env, ...cloudflare };
 }
 
-/** Hands the built folder to wrangler, inheriting our terminal and logs. */
 export function upload({ args = [], env = process.env } = {}) {
   return new Promise((resolve) => {
     const child = spawn(process.execPath, [wranglerEntry(), "deploy", ...args], {

@@ -1,10 +1,3 @@
-// page_server — a zero-dependency static server for the portfolio.
-//
-// Serves this folder at /, plus the client sites and the business plans
-// that live next to it, so every link on the page resolves without a build.
-// This is the local development server; production is a static build
-// (see scripts/build.mjs) served by Docker or Cloudflare.
-
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -14,22 +7,20 @@ import { fileURLToPath } from "node:url";
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const WORKSPACE = path.resolve(HERE, "..");
 export const DEFAULT_PORT = Number(process.env.PORT) || 3000;
-export const INDEX_FILES = ["index.html", "portfolio.html"];
+export const INDEX_FILES = ["index.html"];
 
-// The built site serves the scroll world at / and the portfolio at /portfolio; in
-// the source they are world.html and portfolio.html, so the dev server maps both.
 export const REWRITES = {
-  "/": "world.html",
-  "/portfolio": "portfolio.html",
+  "/": "portfolio.html",
   "/experience": "experience.html",
   "/education": "education.html",
   "/projects": "projects.html",
 };
 
-// Old addresses still work, but move to the new names.
 export const REDIRECTS = {
-  "/home": "/portfolio",
-  "/home/": "/portfolio",
+  "/portfolio": "/",
+  "/portfolio/": "/",
+  "/home": "/",
+  "/home/": "/",
   "/school": "/education",
   "/school/": "/education",
 };
@@ -78,8 +69,6 @@ export function escapeHtml(value) {
   });
 }
 
-// The same paper-and-monospace look as the portfolio, so an error still
-// feels like part of the site.
 export function errorPageHtml({ heading, message, detail = "" }) {
   return `<!doctype html>
 <html lang="en">
@@ -109,7 +98,6 @@ ${detail ? `<p class="detail">I looked for ${escapeHtml(detail)}</p>\n` : ""}<p>
 `;
 }
 
-// Longest prefix wins, so "/projects/..." is matched before "/".
 export function buildMounts({ root = HERE, workspace = WORKSPACE } = {}) {
   return [
     {
@@ -128,16 +116,10 @@ export function buildMounts({ root = HERE, workspace = WORKSPACE } = {}) {
       prefix: "/docs/ai_marketing_automation_business_plan.md",
       file: path.join(workspace, "ai_marketing_automation_business_plan.md"),
     },
-    // The scroll world: the built site keeps the film and the engine in one
-    // folder (dist/world), but in the source they live apart — so the engine
-    // gets its own exact mount and the prefix below serves the generated film.
-    { prefix: "/world/engine.js", file: path.join(root, "world", "engine.js") },
-    { prefix: "/world/", root: path.join(root, "world", "out") },
     { prefix: "/", root },
   ].sort((a, b) => b.prefix.length - a.prefix.length);
 }
 
-// Turns a URL path into a file inside one of the mounts, or a redirect/error.
 export function locate(urlPath, { mounts = buildMounts() } = {}) {
   for (const mount of mounts) {
     if (!urlPath.startsWith(mount.prefix)) continue;
@@ -159,7 +141,6 @@ export function locate(urlPath, { mounts = buildMounts() } = {}) {
     }
 
     const target = path.resolve(mount.root, rel.replace(/^\/+/, ""));
-    // Refuse anything that climbs out of the folder it is mounted from.
     if (target !== mount.root && !target.startsWith(mount.root + path.sep))
       return { error: 403 };
     return { file: target };
@@ -275,8 +256,6 @@ export function createAppServer({
       let target = found.file;
       let info = await stat(target).catch(() => null);
 
-      // A path with no extension finds its .html, the way Cloudflare and nginx
-      // do it, so /projects/x/pitch works locally as well as deployed.
       if (!info && path.extname(target) === "") {
         const withExtension = `${target}.html`;
         const found = await stat(withExtension).catch(() => null);
@@ -301,7 +280,6 @@ export function createAppServer({
           res.end();
           return;
         }
-        // The built site serves the world as index.html and the portfolio as portfolio.html;
         const index = await firstExisting(
           indexFiles.map((name) => path.join(target, name)),
         );
@@ -350,7 +328,10 @@ if (isMain) {
 
   server.listen(DEFAULT_PORT, () => {
     console.log(`portfolio ready — http://localhost:${DEFAULT_PORT}`);
-    console.log("  /                             the page");
+    console.log("  /                             the portfolio");
+    console.log("  /experience                   work history and skills");
+    console.log("  /education                    the coursework");
+    console.log("  /projects                     the projects");
     console.log("  /projects/promptops-ai        ../promptops-ai");
     console.log("  /projects/omniprompt-marketing");
     console.log("  /docs/*.md                    the business plans");

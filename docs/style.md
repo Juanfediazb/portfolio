@@ -33,13 +33,8 @@ because something looks wrong, the section you want is probably
 | Radii, motion | `--r-sm`, `--r-md`, `--r-lg`, `--r-full`, `--ease`, `--slow`           |
 | Layout        | `--measure`, `--page-max`, `--page-pad`, `--bar-h`                     |
 
-`page_server/world/kit.mjs` holds the matching palette for the film, in `P`. The
-two are deliberately separate files, because the film is drawn offline and
-baked, and the site is CSS: change one, re-render, and check the seam.
-
-Three tests in `test/style.test.js` keep this honest: every `var(--x)` used is
-defined, the type scale is the list above and nothing else, and the text colours
-clear the contrast floor below.
+Keep this honest by hand: every `var(--x)` used is defined, the type scale is the
+list above and nothing else, and the text colours clear the contrast floor below.
 
 ## Colour, and the contrast floor
 
@@ -56,7 +51,7 @@ Two rules follow from this, and both were learned the hard way:
 
 1. **Text never goes below full opacity.** Anything dimmer than the tokens is by
    definition below the floor. The reveal animation moves, it does not fade, for
-   exactly this reason. A test asserts the keyframe never touches `opacity`.
+   exactly this reason. The keyframe never touches `opacity`.
 2. **A bare link needs to be styled.** A link inside a paragraph that is not part
    of a styled row falls back to the browser's own link colour, which is
    unreadable on near black. The top of the stylesheet styles `a` for that case.
@@ -70,7 +65,7 @@ worth being sparing with.
 The type scale is the only place a size may come from, and both `clamp()` calls
 interpolate **between** two scale steps rather than inventing one.
 
-Copy rules, enforced on the pages by tests:
+Copy rules, enforced on every page:
 
 - No hyphens inside sentences. "five working days", not "five-day turnaround".
 - Sentence case headings.
@@ -102,8 +97,8 @@ it does two things:
 
 To add a bar item, add it to the `nav` on **every** page (the nav is a site nav,
 not a per page one) and mark the current page with `aria-current="page"`.
-`test/bar.test.js` covers the states; `test/page.test.js` checks the links point
-at routes the site serves.
+Check the states on every page you touch, and make sure the links point at routes
+the site serves.
 
 ## Motion
 
@@ -111,7 +106,7 @@ at routes the site serves.
   500ms. Nothing animates on a default ease.
 - **Every animation sits inside the `prefers-reduced-motion: no-preference`
   guard, and every scroll timeline inside an `@supports (animation-timeline:
-view())` guard.** Two tests fail the build otherwise.
+view())` guard.** Nothing ships without them.
 - Scroll reveals use CSS scroll timelines (`animation-timeline: view()`), so
   there is no JavaScript involved and no `window.addEventListener("scroll")`
   anywhere.
@@ -119,17 +114,16 @@ view())` guard.** Two tests fail the build otherwise.
 
 ## The pages
 
-`/portfolio`, `/experience`, `/education` and `/projects` are the same kind of page:
-one `h1`, then `.block` sections separated by hairlines, read by scrolling.
-`/portfolio` is the portfolio,
-and its sections are the names the whole site is organised by — **experience,
-education, projects, contact** — which the world's scenes and the bar's nav
-both mirror.
+`/`, `/experience`, `/education` and `/projects` are the same kind of page: one
+`h1`, then `.block` sections separated by hairlines, read by scrolling. `/` is
+the portfolio, and its sections are the names the whole site is organised by:
+**experience, education, projects, contact**. The bar's nav mirrors those
+sections on every page.
 
 Rules worth keeping:
 
 - **One `h1` per page**, and it is the thing the page is for. Deeper headings are
-  `h2`, and they never skip a level: a test checks the sequence.
+  `h2`, and they never skip a level.
 - **One action per page.** The bar carries one button, and it is the action that
   page is _missing_ rather than a repeat of the one it already has: the work
   page sends you to the coursework, and the coursework sends you back to the
@@ -139,8 +133,7 @@ Rules worth keeping:
   `bar.js` is blocked.
 
 There was a five slide deck here once, with snapping, a slide counter and
-keypress handling. It is gone: a written page reads better, and the film already
-does the travelling.
+keypress handling. It is gone: a written page reads better.
 
 ## Adding a page
 
@@ -156,8 +149,6 @@ does the travelling.
 7. `scripts/build.mjs`: add the file to `PAGE_FILES` and to the `checkLinks`
    list, or its links are never checked.
 8. `README.md`: a row in "What's in here".
-9. A test. `test/experience.test.js` is the model: it keeps one `h1`, checks the
-   links, loads only `bar.js`, and obeys the copy rules.
 
 ## What was removed, and why
 
@@ -178,64 +169,15 @@ idea rather than as a site, so it was replaced:
 | Green bar cards                    | flat cards with a hairline border and a large price       |
 | Five slide deck, snapping, counter | one written page per part of the work, read by scrolling  |
 
-Two things were kept on purpose: the `:-)` in the favicon and the footer, which
-is a signature rather than decoration, and the film's print shop, which is the
-one place a printer still belongs.
-
-## The film
-
-The front page is a baked film: five scenes, four connectors, five posters, in
-`page_server/world/out/` — 13MB, and it is the heaviest thing in the repository.
-
-```bash
-node world/render.mjs   # scenes -> transparent PNGs, via headless Chrome
-node world/motion.mjs   # PNGs -> dives, wipes, posters, previews
-```
-
-Everything visual comes from `world/kit.mjs`. In the dark version the value ramp
-runs from the page background up to the lit faces, `ink` is the light that draws
-the edges, the old green bar surfaces went neutral, and the red is the one accent.
-`render.mjs` embeds the same font family the site uses, so the scenography and
-the pages agree.
-
-The film moves on one axis: the camera glides down inside a scene, and the join
-between two scenes is a vertical wipe with a full width bar of sheet leading it,
-so the next part arrives from below. That matches the page, which you also read by
-going down.
-
-Two details worth knowing before you touch the encoder in `world/motion.mjs`:
-
-- **The keyframes have to stay close together.** The engine scrubs the clips by
-  setting `currentTime` while the video is paused, so frames must be seekable.
-  That is the only reason for `-g 16`, and it costs size.
-- **Dark gradients compress badly.** The first dark render was 38MB. CRF 23 with
-  a keyframe every half second brought it to 13MB, measured against the heavier
-  encode at SSIM 0.9918 and PSNR 50dB, which is not visible on a background.
-
-After a re-render, check the sizes against Cloudflare's per file limit, and look
-at a seam: the posters have to sit on the page background without a visible edge.
-`test/world.test.js` checks the config, the copy and the file sizes.
+One thing was kept on purpose: the `:-)` in the favicon and the footer, which is
+a signature rather than decoration.
 
 ## Checking your work
 
 ```bash
-pnpm test          # 184 tests, 13 suites
 pnpm format:check  # prettier
 pnpm build         # dist/, and it fails on a broken link
 ```
 
-| Suite                                                      | What it protects                                                        |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `style`                                                    | tokens, contrast, flat backgrounds, upright type, the motion guards     |
-| `bar`                                                      | the solid state, the menu, and that nothing listens to scroll           |
-| `page`                                                     | the portfolio's four sections, the heading order, links and shell       |
-| `world`                                                    | the world's config, its copy, and the film's sizes                      |
-| `build`                                                    | what ships, that nothing leaks a local path, and that no link is broken |
-| `deploy`                                                   | credentials stay out of git and out of the image                        |
-| `experience`, `education`, `projects`, `project`, `server` | the document pages, the project's own promises, the local server        |
-
-The prices, blog, account and Stripe suites live in the separate `personal_page`
-project, together with their pages.
-
-Accessibility is checked by hand with Lighthouse, at 390px wide. The expectation
-is **100 for accessibility on every page**.
+Read the page you changed, open it at 390px wide, and run Lighthouse. The
+expectation is **100 for accessibility on every page**.

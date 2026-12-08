@@ -1,10 +1,8 @@
-// The portfolio is static: the Worker hands requests to the asset binding and
-// keeps the old coursework address moving to its new name. Services, the blog
-// and reader accounts live in the separate personal page.
-
 const REDIRECTS = new Map([
-  ["/home", "/portfolio"],
-  ["/home/", "/portfolio"],
+  ["/portfolio", "/"],
+  ["/portfolio/", "/"],
+  ["/home", "/"],
+  ["/home/", "/"],
   ["/school", "/education"],
   ["/school/", "/education"],
 ]);
